@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cash Flow Minimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #111213;
+  --surface:   #181a1b;
+  --surface2:  #1f2123;
+  --surface3:  #26292b;
+  --border:    #2c2f31;
+  --border2:   #363a3d;
+  --text:      #e2e4e6;
+  --text2:     #7e8a94;
+  --text3:     #4a5258;
+  --green:     #4ade80;
+  --green-dim: rgba(74,222,128,0.1);
+  --green-border: rgba(74,222,128,0.22);
+  --red:       #f87171;
+  --red-dim:   rgba(248,113,113,0.1);
+  --red-border:rgba(248,113,113,0.22);
+  --amber:     #fbbf24;
+  --amber-dim: rgba(251,191,36,0.08);
+  --blue:      #93c5fd;
+  --r:         8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ──────────────────────────────────────── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: rgba(17,18,19,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 50;
+}
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.logo strong { color: var(--text); font-weight: 500; }
+.currency-switch {
+  display: flex;
+  gap: 2px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px;
+}
+.cur-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text3);
+  transition: all 0.12s;
+  letter-spacing: 0.5px;
+}
+.cur-btn.active { background: var(--surface3); color: var(--text); }
+
+/* ── LAYOUT ──────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 60px);
+}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── SECTION TITLES ──────────────────────────────── */
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* ── CARDS ───────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.card-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-head-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.card-body { padding: 16px; }
+
+/* ── FORMS ───────────────────────────────────────── */
+.form-group { margin-bottom: 12px; }
+.form-group:last-child { margin-bottom: 0; }
+label.flabel {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+input, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 11px;
+  color: var(--text);
+  font-family: 'Crimson Pro', serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.12s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus { border-color: var(--green); }
+input::placeholder { color: var(--text3); font-style: italic; }
+select option { background: var(--surface2); }
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--green);
+  color: #0a1a0f;
+  border-color: var(--green);
+}
+.btn-primary:hover { background: #22c55e; }
+.btn-sm { padding: 5px 11px; font-size: 10px; border-radius: 5px; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border-color: var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: var(--red-border);
+}
+.btn-danger:hover { background: var(--red-dim); }
+.btn-full { width: 100%; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ── USER CHIPS ──────────────────────────────────── */
+.user-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text2);
+}
+.chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ── BALANCE ROWS ────────────────────────────────── */
+.balance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.balance-item:last-child { border-bottom: none; }
+.bal-name { font-size: 16px; }
+.bal-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+.bal-positive { color: var(--green); }
+.bal-negative { color: var(--red); }
+.bal-zero { color: var(--text3); }
+
+/* ── DEBT ROWS ───────────────────────────────────── */
+.debt-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.debt-item:last-child { margin-bottom: 0; }
+.debt-from { color: var(--red); font-weight: 500; }
+.debt-arrow { color: var(--text3); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+.debt-to { color: var(--green); font-weight: 500; }
+.debt-amount {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: 1px solid rgba(251,191,36,0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.debt-partial-btn {
+  flex-shrink: 0;
+}
+
+/* ── EXPENSE ROWS ────────────────────────────────── */
+.expense-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.expense-item:last-child { border-bottom: none; }
+.exp-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  border: 1px solid var(--border2);
+  font-family: 'JetBrains Mono', monospace;
+}
+.exp-info { flex: 1; min-width: 0; }
+.exp-payer { font-size: 15px; font-weight: 500; }
+.exp-meta {
+  font-size: 13px;
+  color: var(--text2);
+  font-style: italic;
+}
+.exp-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--amber);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ── PARTICIPANT CHECKBOXES ───────────────────────── */
+.check-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  transition: all 0.12s;
+  user-select: none;
+}
+.check-chip input { display: none; }
+.check-chip.on {
+  background: var(--green-dim);
+  border-color: var(--green-border);
+  color: var(--green);
+}
+
+/* ── TOAST ───────────────────────────────────────── */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 9px 20px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  z-index: 999;
+  transition: transform 0.18s ease;
+  white-space: nowrap;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── MODAL ───────────────────────────────────────── */
+.modal-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
+  animation: up 0.15s ease;
+}
+.modal h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.modal-row { display: flex; gap: 8px; margin-top: 16px; }
+
+/* ── EMPTY ───────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text3);
+  font-style: italic;
+  font-size: 15px;
+}
+
+/* ── SUMMARY STRIP ───────────────────────────────── */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.summary-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  text-align: center;
+}
+.summary-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.summary-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+}
+
+/* ── ANIMATIONS ──────────────────────────────────── */
+@keyframes up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade { animation: up 0.2s ease; }
+
+/* ── CUSTOM RATIO SECTION ────────────────────────── */
+.ratio-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.ratio-cell { display: flex; flex-direction: column; gap: 4px; }
+.ratio-cell label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ratio-cell input { width: 72px; text-align: center; padding: 6px 8px; font-size: 14px; }
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  .main { padding: 20px 16px; }
+  header { padding: 0 16px; }
+}
+
+/* ── DIVIDER ─────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span><strong>Cash Flow</strong> Minimizer</span>
+  </div>
+  <div class="currency-switch">
+    <button class="cur-btn active" onclick="setCurrency('INR',this)">₹ INR</button>
+    <button class="cur-btn" onclick="setCurrency('USD',this)">$ USD</button>
+    <button class="cur-btn" onclick="setCurrency('EUR',this)">€ EUR</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR ───────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Add User -->
+    <div>
+      <div class="section-title">Members</div>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group">
+            <label class="flabel">Add person</label>
+            <input id="new-user" type="text" placeholder="Enter name…"
+              onkeydown="if(event.key==='Enter') addUser()"/>
+          </div>
+          <button class="btn btn-primary btn-full btn-sm" onclick="addUser()">+ Add</button>
+          <div style="margin-top:14px;">
+            <div id="user-chips" class="user-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Expense -->
+    <div>
+      <div class="section-title">Add Expense</div>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group">
+            <label class="flabel">Paid by</label>
+            <select id="exp-payer"></select>
+          </div>
+          <div class="form-group">
+            <label class="flabel">Amount (₹ INR)</label>
+            <input id="exp-amount" type="number" placeholder="0.00" min="0" step="0.01"/>
+          </div>
+          <div class="form-group">
+            <label class="flabel">Split among</label>
+            <div class="check-chips" id="exp-participants"></div>
+          </div>
+
+          <!-- Custom split toggle -->
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+            <input type="checkbox" id="custom-toggle"
+              style="width:auto;accent-color:var(--green);cursor:pointer;"
+              onchange="toggleCustom()"/>
+            <label for="custom-toggle"
+              style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);cursor:pointer;margin:0;text-transform:uppercase;letter-spacing:0.8px;">
+              Custom split ratio
+            </label>
+          </div>
+
+          <div id="ratio-section" style="display:none;margin-bottom:12px;">
+            <div id="ratio-grid" class="ratio-grid"></div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-sm" onclick="addExpense()">Add Expense</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <div>
+      <button class="btn btn-ghost btn-full btn-sm" onclick="exportCSV()">↓ Export expenses.csv</button>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Summary -->
+    <div class="summary-strip" id="summary-strip">
+      <div class="summary-cell">
+        <div class="summary-val" id="sum-users">0</div>
+        <div class="summary-label">People</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-val" id="sum-expenses">0</div>
+        <div class="summary-label">Expenses</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-val" id="sum-debts">0</div>
+        <div class="summary-label">Debts</div>
+      </div>
+    </div>
+
+    <!-- Balances -->
+    <div>
+      <div class="section-title">Balances</div>
+      <div class="card">
+        <div class="card-body" style="padding:0 16px;" id="balance-list">
+          <div class="empty">No members yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Debts / Partial payments -->
+    <div>
+      <div class="section-title">Debts & Settlements</div>
+      <div id="debt-list">
+        <div class="empty" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;">
+          No debts yet.
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense History -->
+    <div>
+      <div class="section-title">Expense History</div>
+      <div class="card">
+        <div class="card-body" style="padding:0 16px;" id="expense-list">
+          <div class="empty">No expenses yet.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PARTIAL PAYMENT MODAL -->
+<div class="modal-bg" id="partial-modal">
+  <div class="modal">
+    <h3>Partial Payment</h3>
+    <div id="partial-info" style="font-size:14px;color:var(--text2);margin-bottom:16px;font-style:italic;"></div>
+    <div class="form-group">
+      <label class="flabel">Amount (₹ INR)</label>
+      <input id="partial-amount" type="number" placeholder="0.00" min="0.01" step="0.01"
+        onkeydown="if(event.key==='Enter') submitPartial()"/>
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-full" onclick="submitPartial()">Record Payment</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ────────────────────────────────────────────
+let currency = 'INR';
+let _partialDebtor = '', _partialCreditor = '';
+const SYMBOLS = { INR: '₹', USD: '$', EUR: '€' };
+const COLORS = [
+  ['#4ade80','#0a1a0f'], ['#93c5fd','#0a0f1a'], ['#f87171','#1a0a0a'],
+  ['#fbbf24','#1a140a'], ['#a78bfa','#100a1a'], ['#fb923c','#1a0e0a'],
+  ['#34d399','#041a10'], ['#f472b6','#1a0a10'],
+];
+let userColorMap = {};
+let colorIdx = 0;
+
+function getColor(name) {
+  if (!userColorMap[name]) {
+    userColorMap[name] = COLORS[colorIdx % COLORS.length];
+    colorIdx++;
+  }
+  return userColorMap[name];
+}
+
+function sym() { return SYMBOLS[currency]; }
+function fmt(n) { return sym() + Math.abs(n).toFixed(2); }
+
+// ── TOAST ────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ── CURRENCY ─────────────────────────────────────────
+function setCurrency(c, btn) {
+  currency = c;
+  document.querySelectorAll('.cur-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  refresh();
+}
+
+// ── FETCH STATE FROM BACKEND ─────────────────────────
+async function refresh() {
+  const res  = await fetch('/api/state?currency=' + currency);
+  const data = await res.json();
+  renderUsers(data.users);
+  renderBalances(data.balances);
+  renderDebts(data.debts);
+  renderExpenses(data.expenses);
+  document.getElementById('sum-users').textContent    = data.users.length;
+  document.getElementById('sum-expenses').textContent = data.expenses.length;
+  document.getElementById('sum-debts').textContent    = data.debts.length;
+}
+
+// ── RENDER USERS ─────────────────────────────────────
+function renderUsers(users) {
+  const chips = document.getElementById('user-chips');
+  const payer = document.getElementById('exp-payer');
+  const parts = document.getElementById('exp-participants');
+
+  // Chips in sidebar
+  chips.innerHTML = users.length === 0
+    ? '<span style="font-size:13px;color:var(--text3);font-style:italic;">No members yet</span>'
+    : users.map(u => {
+        const [bg, fg] = getColor(u);
+        return `<div class="user-chip">
+          <div class="chip-dot" style="background:${bg}"></div>
+          ${u}
+        </div>`;
+      }).join('');
+
+  // Payer dropdown
+  const curPayer = payer.value;
+  payer.innerHTML = users.length === 0
+    ? '<option value="">— add members first —</option>'
+    : users.map(u => `<option value="${u}" ${u===curPayer?'selected':''}>${u}</option>`).join('');
+
+  // Participant checkboxes
+  parts.innerHTML = users.map(u => {
+    const [bg] = getColor(u);
+    return `<label class="check-chip on" id="chip-${u}">
+      <input type="checkbox" value="${u}" checked onchange="chipToggle(this,'${u}')"/>
+      ${u}
+    </label>`;
+  }).join('');
+
+  buildRatioGrid();
+}
+
+// ── RENDER BALANCES ───────────────────────────────────
+function renderBalances(balances) {
+  const el = document.getElementById('balance-list');
+  if (!balances.length) {
+    el.innerHTML = '<div class="empty">No members yet.</div>';
+    return;
+  }
+  el.innerHTML = balances
+    .sort((a,b) => b.balance - a.balance)
+    .map(b => {
+      const cls = b.balance > 0.005 ? 'bal-positive' : b.balance < -0.005 ? 'bal-negative' : 'bal-zero';
+      const label = b.balance > 0.005
+        ? `gets back ${fmt(b.balance)}`
+        : b.balance < -0.005
+        ? `owes ${fmt(b.balance)}`
+        : 'settled up';
+      const [color] = getColor(b.name);
+      return `<div class="balance-item">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:${color}22;
+            border:1px solid ${color}44;display:flex;align-items:center;justify-content:center;
+            font-family:'JetBrains Mono',monospace;font-size:11px;color:${color};">
+            ${b.name[0].toUpperCase()}
+          </div>
+          <div>
+            <div class="bal-name">${b.name}</div>
+            <div style="font-size:12px;color:var(--text3);font-style:italic;">${label}</div>
+          </div>
+        </div>
+        <div class="bal-amount ${cls}">${b.balance > 0.005 ? '+' : ''}${fmt(b.balance)}</div>
+      </div>`;
+    }).join('');
+}
+
+// ── RENDER DEBTS ──────────────────────────────────────
+function renderDebts(debts) {
+  const el = document.getElementById('debt-list');
+  if (!debts.length) {
+    el.innerHTML = `<div class="empty" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;">
+      ${document.getElementById('sum-users').textContent > 0 ? '🎉 Everyone is settled up!' : 'No debts yet.'}
+    </div>`;
+    return;
+  }
+  el.innerHTML = debts.map(d => `
+    <div class="debt-item fade">
+      <span class="debt-from">${d.from}</span>
+      <span class="debt-arrow">——▶</span>
+      <span class="debt-to">${d.to}</span>
+      <span class="debt-amount">${fmt(d.amount)}</span>
+      <button class="btn btn-sm btn-ghost debt-partial-btn"
+        onclick="openPartial('${d.from}','${d.to}',${d.amount})">
+        Partial
+      </button>
+    </div>
+  `).join('');
+}
+
+// ── RENDER EXPENSES ───────────────────────────────────
+function renderExpenses(expenses) {
+  const el = document.getElementById('expense-list');
+  if (!expenses.length) {
+    el.innerHTML = '<div class="empty">No expenses yet.</div>';
+    return;
+  }
+  const sym_ = sym();
+  el.innerHTML = [...expenses].reverse().map(e => {
+    const [color] = getColor(e.payer);
+    const others = e.participants.filter(p => p !== e.payer);
+    return `<div class="expense-item fade">
+      <div class="exp-avatar" style="background:${color}18;color:${color};border-color:${color}33;">
+        ${e.payer[0].toUpperCase()}
+      </div>
+      <div class="exp-info">
+        <div class="exp-payer">${e.payer} paid</div>
+        <div class="exp-meta">
+          Split with ${others.length ? others.join(', ') : 'self'} · ${e.date}
+        </div>
+      </div>
+      <div class="exp-amount">₹${e.amount.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── ADD USER ──────────────────────────────────────────
+async function addUser() {
+  const input = document.getElementById('new-user');
+  const name  = input.value.trim();
+  if (!name) return;
+  const res  = await fetch('/api/add_user', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  });
+  const data = await res.json();
+  toast(data.msg);
+  if (data.ok) { input.value = ''; refresh(); }
+}
+
+// ── PARTICIPANT CHIP TOGGLE ───────────────────────────
+function chipToggle(checkbox, name) {
+  document.getElementById('chip-' + name).classList.toggle('on', checkbox.checked);
+  buildRatioGrid();
+}
+
+function getCheckedParts() {
+  return [...document.querySelectorAll('#exp-participants input:checked')].map(c => c.value);
+}
+
+// ── CUSTOM RATIO ──────────────────────────────────────
+function toggleCustom() {
+  const on = document.getElementById('custom-toggle').checked;
+  document.getElementById('ratio-section').style.display = on ? 'block' : 'none';
+  if (on) buildRatioGrid();
+}
+
+function buildRatioGrid() {
+  if (!document.getElementById('custom-toggle').checked) return;
+  const parts = getCheckedParts();
+  const grid  = document.getElementById('ratio-grid');
+  const existing = {};
+  grid.querySelectorAll('input').forEach(i => existing[i.dataset.user] = i.value);
+  grid.innerHTML = parts.map(p => `
+    <div class="ratio-cell">
+      <label>${p}</label>
+      <input type="number" min="0.1" step="0.1" value="${existing[p] || 1}" data-user="${p}"/>
+    </div>
+  `).join('');
+}
+
+// ── ADD EXPENSE ───────────────────────────────────────
+async function addExpense() {
+  const payer = document.getElementById('exp-payer').value;
+  const amount= parseFloat(document.getElementById('exp-amount').value);
+  const parts = getCheckedParts();
+  const useCustom = document.getElementById('custom-toggle').checked;
+
+  if (!payer)              return toast('Select a payer.');
+  if (!amount || amount<=0)return toast('Enter a valid amount.');
+  if (!parts.length)       return toast('Select at least one participant.');
+  if (!parts.includes(payer)) return toast('Payer must be a participant.');
+
+  let split_ratio = null;
+  if (useCustom) {
+    split_ratio = [];
+    let valid = true;
+    document.querySelectorAll('#ratio-grid input').forEach(i => {
+      const v = parseFloat(i.value);
+      if (isNaN(v) || v <= 0) valid = false;
+      split_ratio.push(v);
+    });
+    if (!valid) return toast('Enter valid ratios.');
+    if (split_ratio.length !== parts.length) split_ratio = null;
+  }
+
+  const res  = await fetch('/api/add_expense', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({payer, amount, participants: parts, split_ratio})
+  });
+  const data = await res.json();
+  toast(data.msg);
+  if (data.ok) {
+    document.getElementById('exp-amount').value = '';
+    document.getElementById('custom-toggle').checked = false;
+    document.getElementById('ratio-section').style.display = 'none';
+    refresh();
+  }
+}
+
+// ── PARTIAL PAYMENT ───────────────────────────────────
+function openPartial(debtor, creditor, amount) {
+  _partialDebtor   = debtor;
+  _partialCreditor = creditor;
+  document.getElementById('partial-info').textContent =
+    `${debtor} owes ${creditor} ${fmt(amount)}`;
+  document.getElementById('partial-amount').value = '';
+  document.getElementById('partial-modal').classList.add('open');
+  setTimeout(() => document.getElementById('partial-amount').focus(), 80);
+}
+
+function closeModal() {
+  document.getElementById('partial-modal').classList.remove('open');
+}
+
+async function submitPartial() {
+  const amount = parseFloat(document.getElementById('partial-amount').value);
+  if (!amount || amount <= 0) return toast('Enter a valid amount.');
+  const res  = await fetch('/api/partial_payment', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({debtor: _partialDebtor, creditor: _partialCreditor, amount})
+  });
+  const data = await res.json();
+  toast(data.msg);
+  if (data.ok) { closeModal(); refresh(); }
+}
+
+document.getElementById('partial-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── EXPORT ───────────────────────────────────────────
+function exportCSV() {
+  window.location.href = '/api/export';
+  toast('Downloading expenses.csv…');
+}
+
+// ── INIT ─────────────────────────────────────────────
+refresh();
+</script>
+</body>
+</html>
